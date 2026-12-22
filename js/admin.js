@@ -1,11 +1,22 @@
 /*
   Admin page logic: login, team table, approve/reject, player list dialog and
-  delete confirmation. All team data goes through `window.TournamentStore`.
+  delete confirmation. All team data goes through `window.TournamentStore`;
+  all visible text goes through `window.I18N`.
 */
 (function () {
   'use strict';
 
-  const { toBn, formatPhone, escapeHtml, statusBadge } = window.BDTools;
+  const { formatPhone, escapeHtml, statusBadge } = window.BDTools;
+  const I18N = window.I18N;
+
+  function t(key, vars) {
+    return I18N.t(key, vars);
+  }
+
+  function num(value) {
+    return I18N.num(value);
+  }
+
   const store = window.TournamentStore;
   const config = window.ADMIN_CONFIG || { username: '', password: '' };
   const AUTH_KEY = 'tuhin_admin_session';
@@ -51,6 +62,9 @@
   let pendingDeleteId = null;
   let actionBusy = false;
   let toastTimer = null;
+  let toastKey = '';
+  let toastVars = null;
+  let toastVariant = 'success';
 
   /* ---------- Session & toast ---------- */
 
@@ -70,19 +84,24 @@
         window.sessionStorage.removeItem(AUTH_KEY);
       }
     } catch (error) {
-      console.warn('সেশনের তথ্য সংরক্ষণ করা যায়নি।', error);
+      console.warn('সেশনের তথ্য সংরক্ষণ করা যায়নি। / Could not save the session.', error);
     }
   }
 
   function hideToast() {
     window.clearTimeout(toastTimer);
+    toastKey = '';
+    toastVars = null;
     toast.hidden = true;
   }
 
-  function showToast(message, variant) {
+  function showToast(key, variant, vars) {
     const isError = variant === 'error';
+    toastKey = key;
+    toastVars = vars || null;
+    toastVariant = isError ? 'error' : 'success';
     toast.classList.toggle('toast-error', isError);
-    toastText.textContent = message;
+    toastText.textContent = t(key, toastVars);
     toast.hidden = false;
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(hideToast, isError ? 4500 : 3500);
@@ -90,12 +109,13 @@
 
   /* ---------- Login ---------- */
 
-  function setLoginFieldError(input, message) {
+  function setLoginFieldError(input, key) {
+    const message = key ? t(key) : '';
     const errorId = input.getAttribute('aria-describedby');
     const errorEl = errorId ? document.getElementById(errorId) : null;
 
     if (errorEl) {
-      errorEl.textContent = message || '';
+      errorEl.textContent = message;
       errorEl.hidden = !message;
     }
 
@@ -103,8 +123,8 @@
     input.setAttribute('aria-invalid', message ? 'true' : 'false');
   }
 
-  function showLoginError(message) {
-    loginErrorText.textContent = message;
+  function showLoginError() {
+    loginErrorText.textContent = t('login.error');
     loginError.hidden = false;
   }
 
@@ -126,8 +146,8 @@
 
   function resetPasswordToggle() {
     passwordInput.type = 'password';
-    togglePasswordBtn.textContent = 'দেখান';
-    togglePasswordBtn.setAttribute('aria-label', 'পাসওয়ার্ড দেখান');
+    togglePasswordBtn.textContent = t('login.show');
+    togglePasswordBtn.setAttribute('aria-label', t('login.showAria'));
     togglePasswordBtn.setAttribute('aria-pressed', 'false');
   }
 
@@ -140,8 +160,8 @@
   togglePasswordBtn.addEventListener('click', () => {
     const showPassword = passwordInput.type === 'password';
     passwordInput.type = showPassword ? 'text' : 'password';
-    togglePasswordBtn.textContent = showPassword ? 'লুকান' : 'দেখান';
-    togglePasswordBtn.setAttribute('aria-label', showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান');
+    togglePasswordBtn.textContent = showPassword ? t('login.hide') : t('login.show');
+    togglePasswordBtn.setAttribute('aria-label', showPassword ? t('login.hideAria') : t('login.showAria'));
     togglePasswordBtn.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
     passwordInput.focus();
   });
@@ -163,12 +183,12 @@
     let firstInvalid = null;
 
     if (!username) {
-      setLoginFieldError(usernameInput, 'ইউজারনেম দিন।');
+      setLoginFieldError(usernameInput, 'login.emptyUsername');
       firstInvalid = usernameInput;
     }
 
     if (!password) {
-      setLoginFieldError(passwordInput, 'পাসওয়ার্ড দিন।');
+      setLoginFieldError(passwordInput, 'login.emptyPassword');
       firstInvalid = firstInvalid || passwordInput;
     }
 
@@ -184,12 +204,12 @@
       setLoggedIn(true);
       resetLoginForm();
       showDashboard(true);
-      showToast('সফলভাবে লগইন করেছেন। স্বাগতম!', 'success');
+      showToast('login.welcome', 'success');
       return;
     }
 
     clearLoginErrors();
-    showLoginError('ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।');
+    showLoginError();
     passwordInput.focus();
     passwordInput.select();
   });
@@ -226,25 +246,29 @@
     return Array.isArray(team.players) ? team.players : [];
   }
 
+  function tournamentText(team) {
+    return I18N.tournamentName(team.tournamentId, team.tournamentName);
+  }
+
   function renderActions(team) {
     const safeId = escapeHtml(team.id);
     let buttons = '';
 
     buttons +=
-      '<button type="button" class="btn btn-sm btn-ghost" data-action="view" data-id="' + safeId + '">খেলোয়াড় দেখুন</button>';
+      '<button type="button" class="btn btn-sm btn-ghost" data-action="view" data-id="' + safeId + '">' + escapeHtml(t('action.view')) + '</button>';
 
     if (team.status !== 'approved') {
       buttons +=
-        '<button type="button" class="btn btn-sm btn-success" data-action="approve" data-id="' + safeId + '">অনুমোদন করুন</button>';
+        '<button type="button" class="btn btn-sm btn-success" data-action="approve" data-id="' + safeId + '">' + escapeHtml(t('action.approve')) + '</button>';
     }
 
     if (team.status !== 'rejected') {
       buttons +=
-        '<button type="button" class="btn btn-sm btn-danger-soft" data-action="reject" data-id="' + safeId + '">প্রত্যাখ্যান করুন</button>';
+        '<button type="button" class="btn btn-sm btn-danger-soft" data-action="reject" data-id="' + safeId + '">' + escapeHtml(t('action.reject')) + '</button>';
     }
 
     buttons +=
-      '<button type="button" class="btn btn-sm btn-danger-soft" data-action="delete" data-id="' + safeId + '">মুছুন</button>';
+      '<button type="button" class="btn btn-sm btn-danger-soft" data-action="delete" data-id="' + safeId + '">' + escapeHtml(t('action.delete')) + '</button>';
 
     return '<div class="actions-group">' + buttons + '</div>';
   }
@@ -253,12 +277,12 @@
     const players = getPlayers(team);
     return (
       '<tr>' +
-        '<td data-label="দলের নাম"><span class="team-name">' + escapeHtml(team.teamName) + '</span></td>' +
-        '<td data-label="টুর্নামেন্ট">' + escapeHtml(team.tournamentName) + '</td>' +
-        '<td data-label="অধিনায়ক">' + escapeHtml(team.captainName) + '</td>' +
-        '<td data-label="ফোন"><span class="cell-phone">' + formatPhone(team.captainPhone) + '</span></td>' +
-        '<td data-label="খেলোয়াড়">' + toBn(players.length) + ' জন</td>' +
-        '<td data-label="স্ট্যাটাস">' + statusBadge(team.status) + '</td>' +
+        '<td data-label="' + escapeHtml(t('table.playerName')) + '"><span class="team-name">' + escapeHtml(team.teamName) + '</span></td>' +
+        '<td data-label="' + escapeHtml(t('table.tournament')) + '">' + escapeHtml(tournamentText(team)) + '</td>' +
+        '<td data-label="' + escapeHtml(t('table.captain')) + '">' + escapeHtml(team.captainName) + '</td>' +
+        '<td data-label="' + escapeHtml(t('table.phone')) + '"><span class="cell-phone">' + formatPhone(team.captainPhone) + '</span></td>' +
+        '<td data-label="' + escapeHtml(t('table.players')) + '">' + t('teams.playersCell', { n: num(players.length) }) + '</td>' +
+        '<td data-label="' + escapeHtml(t('table.status')) + '">' + statusBadge(team.status) + '</td>' +
         '<td data-label="" class="cell-actions">' + renderActions(team) + '</td>' +
       '</tr>'
     );
@@ -269,10 +293,10 @@
     const approved = teams.filter((team) => team.status === 'approved').length;
     const pending = teams.filter((team) => team.status === 'pending').length;
 
-    statTotal.textContent = toBn(total);
-    statApproved.textContent = toBn(approved);
-    statPending.textContent = toBn(pending);
-    adminTeamCount.textContent = toBn(total);
+    statTotal.textContent = num(total);
+    statApproved.textContent = num(approved);
+    statPending.textContent = num(pending);
+    adminTeamCount.textContent = num(total);
     adminLoading.hidden = true;
 
     if (!total) {
@@ -291,9 +315,9 @@
     try {
       teams = await store.list();
     } catch (error) {
-      console.error('দলের তথ্য লোড করা যায়নি।', error);
+      console.error('দলের তথ্য লোড করা যায়নি। / Could not load team data.', error);
       teams = [];
-      showToast('দলের তথ্য লোড করা যায়নি। পেজটি রিফ্রেশ করুন।', 'error');
+      showToast('toast.loadFailed', 'error');
     }
 
     if (dashboardView.hidden) return;
@@ -341,39 +365,39 @@
 
   function resetDeleteButton() {
     confirmDeleteBtn.disabled = false;
-    confirmDeleteBtn.textContent = 'হ্যাঁ, মুছুন';
+    confirmDeleteBtn.textContent = t('dialog.confirmDelete');
   }
 
   function openPlayersDialog(team) {
     const players = getPlayers(team);
 
     playersDialogTitle.textContent = team.teamName;
-    playersDialogSub.textContent = team.tournamentName;
+    playersDialogSub.textContent = tournamentText(team);
 
     const details =
       '<div class="detail-grid">' +
         '<div class="detail-item">' +
-          '<span class="detail-label">অধিনায়ক</span>' +
+          '<span class="detail-label">' + escapeHtml(t('dialog.captain')) + '</span>' +
           '<span class="detail-value">' + escapeHtml(team.captainName) + '</span>' +
         '</div>' +
         '<div class="detail-item">' +
-          '<span class="detail-label">ফোন নম্বর</span>' +
+          '<span class="detail-label">' + escapeHtml(t('dialog.phone')) + '</span>' +
           '<span class="detail-value cell-phone">' + formatPhone(team.captainPhone) + '</span>' +
         '</div>' +
         '<div class="detail-item">' +
-          '<span class="detail-label">স্ট্যাটাস</span>' +
+          '<span class="detail-label">' + escapeHtml(t('dialog.status')) + '</span>' +
           '<span class="detail-value">' + statusBadge(team.status) + '</span>' +
         '</div>' +
         '<div class="detail-item">' +
-          '<span class="detail-label">মোট খেলোয়াড়</span>' +
-          '<span class="detail-value">' + toBn(players.length) + ' জন</span>' +
+          '<span class="detail-label">' + escapeHtml(t('dialog.totalPlayers')) + '</span>' +
+          '<span class="detail-value">' + t('teams.playersCell', { n: num(players.length) }) + '</span>' +
         '</div>' +
       '</div>';
 
     const heading =
       '<div class="players-heading">' +
-        '<h3>খেলোয়াড়ের তালিকা</h3>' +
-        '<span class="count-pill">' + toBn(players.length) + ' জন খেলোয়াড়</span>' +
+        '<h3>' + escapeHtml(t('dialog.playersTitle')) + '</h3>' +
+        '<span class="count-pill">' + t('dialog.playersCount', { n: num(players.length) }) + '</span>' +
       '</div>';
 
     const list = players.length
@@ -381,16 +405,16 @@
           players.map((player, index) => {
             return (
               '<li>' +
-                '<span class="detail-index" aria-hidden="true">' + toBn(index + 1) + '</span>' +
+                '<span class="detail-index" aria-hidden="true">' + num(index + 1) + '</span>' +
                 '<div class="player-detail-info">' +
                   '<span class="player-detail-name">' + escapeHtml(player.name) + '</span>' +
-                  '<span class="player-detail-phone">ফোন: ' + formatPhone(player.phone) + '</span>' +
+                  '<span class="player-detail-phone">' + t('dialog.playerPhone', { phone: formatPhone(player.phone) }) + '</span>' +
                 '</div>' +
               '</li>'
             );
           }).join('') +
         '</ol>'
-      : '<p class="detail-empty">এই দলে কোনো খেলোয়াড়ের তথ্য নেই।</p>';
+      : '<p class="detail-empty">' + escapeHtml(t('dialog.noPlayers')) + '</p>';
 
     playersDialogBody.innerHTML = details + heading + list;
 
@@ -402,8 +426,7 @@
 
   function openDeleteDialog(team) {
     pendingDeleteId = team.id;
-    deleteDialogText.textContent =
-      '«' + team.teamName + '» দলটি স্থায়ীভাবে মুছে যাবে। এর সঙ্গে খেলোয়াড়ের তথ্যও মুছে যাবে এবং এটি ফিরিয়ে আনা যাবে না।';
+    deleteDialogText.textContent = t('dialog.deleteText', { team: team.teamName });
     resetDeleteButton();
     openDialog(deleteDialog);
   }
@@ -465,14 +488,14 @@
       await store.updateStatus(team.id, nextStatus);
       await loadTeams();
 
-      if (nextStatus === 'approved') {
-        showToast('«' + team.teamName + '» দলটি অনুমোদন করা হয়েছে।', 'success');
-      } else {
-        showToast('«' + team.teamName + '» দলটি প্রত্যাখ্যান করা হয়েছে।', 'success');
-      }
+      showToast(
+        nextStatus === 'approved' ? 'toast.approved' : 'toast.rejected',
+        'success',
+        { team: team.teamName }
+      );
     } catch (error) {
-      console.error('স্ট্যাটাস পরিবর্তন করা যায়নি।', error);
-      showToast('স্ট্যাটাস পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।', 'error');
+      console.error('স্ট্যাটাস পরিবর্তন করা যায়নি। / Could not change the status.', error);
+      showToast('toast.statusFailed', 'error');
       await loadTeams();
     } finally {
       actionBusy = false;
@@ -489,26 +512,47 @@
     const deletedName = team ? team.teamName : '';
 
     confirmDeleteBtn.disabled = true;
-    confirmDeleteBtn.textContent = 'মুছে ফেলা হচ্ছে…';
+    confirmDeleteBtn.textContent = t('dialog.deleting');
 
     try {
       await store.remove(id);
       if (deleteDialog.open) closeDialog(deleteDialog);
       pendingDeleteId = null;
       await loadTeams();
-      showToast(
-        deletedName ? '«' + deletedName + '» দলটি মুছে ফেলা হয়েছে।' : 'দলটি মুছে ফেলা হয়েছে।',
-        'success'
-      );
+      showToast(deletedName ? 'toast.deleted' : 'toast.deleteFailed', 'success', { team: deletedName });
     } catch (error) {
-      console.error('দল মোছা যায়নি।', error);
+      console.error('দল মোছা যায়নি। / Could not delete the team.', error);
       if (deleteDialog.open) closeDialog(deleteDialog);
-      showToast('দলটি মোছা যায়নি। আবার চেষ্টা করুন।', 'error');
+      showToast('toast.deleteFailed', 'error');
       await loadTeams();
     } finally {
       resetDeleteButton();
     }
   });
+
+  /* ---------- Language ---------- */
+
+  function refreshLanguage() {
+    // The dialogs are built from the current text, so close them first.
+    if (playersDialog.open) closeDialog(playersDialog);
+    if (deleteDialog.open) closeDialog(deleteDialog);
+
+    if (!loginError.hidden) loginErrorText.textContent = t('login.error');
+    resetPasswordToggle();
+
+    if (toastKey && !toast.hidden) {
+      toastText.textContent = t(toastKey, toastVars);
+      toast.classList.toggle('toast-error', toastVariant === 'error');
+    }
+
+    if (!confirmDeleteBtn.disabled) {
+      confirmDeleteBtn.textContent = t('dialog.confirmDelete');
+    }
+
+    if (!dashboardView.hidden) renderDashboard();
+  }
+
+  I18N.onChange(refreshLanguage);
 
   /* ---------- Start ---------- */
 
