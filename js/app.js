@@ -1,11 +1,22 @@
 /*
   Registration page logic. All data access goes through `window.TournamentStore`
-  so the storage backend can be replaced without editing this file.
+  and all visible text comes from `window.I18N`, so the page follows the chosen
+  language without reloading.
 */
 (function () {
   'use strict';
 
-  const { toBn, normalizePhone, isValidPhone, cleanText, escapeHtml, statusBadge } = window.BDTools;
+  const { normalizePhone, isValidPhone, cleanText, escapeHtml, statusBadge } = window.BDTools;
+  const I18N = window.I18N;
+
+  function t(key, vars) {
+    return I18N.t(key, vars);
+  }
+
+  function num(value) {
+    return I18N.num(value);
+  }
+
   const store = window.TournamentStore;
 
   const form = document.getElementById('registrationForm');
@@ -36,6 +47,11 @@
 
   const MIN_PLAYER_ROWS = 2;
   let tournaments = [];
+  let lastTeams = [];
+  let lastAlertKey = '';
+  let lastAlertVars = null;
+  let lastSuccessTeam = null;
+  let hasLoaded = false;
   let playerRowSequence = 0;
   let isSubmitting = false;
   let skipResetHandler = false;
@@ -54,12 +70,13 @@
 
   /* ---------- Inline errors ---------- */
 
-  function setFieldError(input, message) {
+  function setFieldError(input, key, vars) {
+    const message = key ? t(key, vars) : '';
     const errorId = input.getAttribute('aria-describedby');
     const errorEl = errorId ? document.getElementById(errorId) : null;
 
     if (errorEl) {
-      errorEl.textContent = message || '';
+      errorEl.textContent = message;
       errorEl.hidden = !message;
     }
 
@@ -72,12 +89,16 @@
     }
   }
 
-  function showFormAlert(message) {
-    formAlertText.textContent = message;
+  function showFormAlert(key, vars) {
+    lastAlertKey = key;
+    lastAlertVars = vars || null;
+    formAlertText.textContent = t(key, vars);
     formAlert.hidden = false;
   }
 
   function hideFormAlert() {
+    lastAlertKey = '';
+    lastAlertVars = null;
     formAlert.hidden = true;
   }
 
@@ -97,16 +118,22 @@
     });
   }
 
-  function showSuccess(team) {
-    successText.textContent =
-      '«' + team.teamName + '» দলটি «' + team.tournamentName +
-      '» টুর্নামেন্টে যুক্ত হয়েছে। অনুমোদনের পর দলটি নিশ্চিত হবে।';
+  function showSuccess(team, options) {
+    lastSuccessTeam = team;
+    successText.textContent = t('form.successText', {
+      team: team.teamName,
+      tournament: I18N.tournamentName(team.tournamentId, team.tournamentName),
+    });
     successBanner.hidden = false;
-    scrollToElement(successBanner, 'center');
-    successBanner.focus({ preventScroll: true });
+
+    if (!options || options.focus !== false) {
+      scrollToElement(successBanner, 'center');
+      successBanner.focus({ preventScroll: true });
+    }
   }
 
   function hideSuccess() {
+    lastSuccessTeam = null;
     successBanner.hidden = true;
   }
 
@@ -124,18 +151,18 @@
         '<span class="player-number" id="player-label-' + key + '" data-player-label></span>' +
         '<button type="button" class="remove-player" data-remove-player>' +
           '<svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>' +
-          'সরান' +
+          '<span data-i18n="player.remove">Remove</span>' +
         '</button>' +
       '</div>' +
       '<div class="player-fields">' +
         '<div class="field">' +
-          '<label for="player-name-' + key + '">নাম <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>' +
-          '<input type="text" id="player-name-' + key + '" data-player-name maxlength="60" placeholder="খেলোয়াড়ের পূর্ণ নাম" autocomplete="off" required aria-describedby="player-name-' + key + '-error">' +
+          '<label for="player-name-' + key + '"><span data-i18n="player.name">Name</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>' +
+          '<input type="text" id="player-name-' + key + '" data-player-name maxlength="60" placeholder="Full name of the player" data-i18n-placeholder="player.namePh" autocomplete="off" required aria-describedby="player-name-' + key + '-error">' +
           '<p class="field-error" id="player-name-' + key + '-error" hidden></p>' +
         '</div>' +
         '<div class="field">' +
-          '<label for="player-phone-' + key + '">ফোন নম্বর <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>' +
-          '<input type="tel" id="player-phone-' + key + '" data-player-phone maxlength="20" inputmode="tel" placeholder="০১৭১২৩৪৫৬৭৮" autocomplete="off" required aria-describedby="player-phone-' + key + '-error">' +
+          '<label for="player-phone-' + key + '"><span data-i18n="player.phone">Phone number</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>' +
+          '<input type="tel" id="player-phone-' + key + '" data-player-phone maxlength="20" inputmode="tel" placeholder="01712345678" data-i18n-placeholder="form.phonePh" autocomplete="off" required aria-describedby="player-phone-' + key + '-error">' +
           '<p class="field-error" id="player-phone-' + key + '-error" hidden></p>' +
         '</div>' +
       '</div>';
@@ -143,6 +170,7 @@
     row.querySelector('[data-player-name]').value = (values && values.name) || '';
     row.querySelector('[data-player-phone]').value = (values && values.phone) || '';
     playersList.appendChild(row);
+    I18N.apply(row);
     syncPlayerRows();
     return row;
   }
@@ -152,18 +180,16 @@
     const atMinimum = rows.length <= MIN_PLAYER_ROWS;
 
     rows.forEach((row, index) => {
-      const numberBn = toBn(index + 1);
+      const numberText = num(index + 1);
       const label = row.querySelector('[data-player-label]');
       const removeBtn = row.querySelector('[data-remove-player]');
-      const nameInput = row.querySelector('[data-player-name]');
+      const removeLabel = t('player.removeAria', { n: numberText });
 
-      label.textContent = 'খেলোয়াড় ' + numberBn;
+      label.textContent = t('player.label', { n: numberText });
       row.setAttribute('aria-labelledby', label.id);
       removeBtn.hidden = atMinimum;
-      removeBtn.setAttribute('aria-label', 'খেলোয়াড় ' + numberBn + '-কে তালিকা থেকে সরান');
-
-      // Keep each "সরান" button clearly tied to its own row.
-      if (nameInput) removeBtn.title = 'খেলোয়াড় ' + numberBn + '-কে সরান';
+      removeBtn.setAttribute('aria-label', removeLabel);
+      removeBtn.title = removeLabel;
     });
   }
 
@@ -196,8 +222,8 @@
     clearAllErrors();
 
     const invalidInputs = [];
-    const flagError = (input, message) => {
-      setFieldError(input, message);
+    const flagError = (input, key, vars) => {
+      setFieldError(input, key, vars);
       invalidInputs.push(input);
     };
 
@@ -207,48 +233,43 @@
     const tournamentId = tournamentSelect.value;
     const tournament = tournaments.find((item) => item.id === tournamentId);
 
-    if (!teamName) flagError(teamNameInput, 'দলের নাম দিন।');
-    if (!captainName) flagError(captainNameInput, 'অধিনায়কের নাম দিন।');
+    if (!teamName) flagError(teamNameInput, 'error.teamName');
+    if (!captainName) flagError(captainNameInput, 'error.captainName');
 
     if (!captainPhoneInput.value.trim()) {
-      flagError(captainPhoneInput, 'অধিনায়কের ফোন নম্বর দিন।');
+      flagError(captainPhoneInput, 'error.captainPhoneRequired');
     } else if (!isValidPhone(captainPhoneInput.value)) {
-      flagError(
-        captainPhoneInput,
-        'অধিনায়কের সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (যেমন: ০১৭১২৩৪৫৬৭৮)।'
-      );
+      flagError(captainPhoneInput, 'error.captainPhoneInvalid');
     }
 
     if (!tournamentId || !tournament) {
-      flagError(tournamentSelect, 'টুর্নামেন্ট নির্বাচন করুন।');
+      flagError(tournamentSelect, 'error.tournament');
     }
 
     const playerRows = getPlayerRows();
 
     if (playerRows.length < MIN_PLAYER_ROWS) {
-      playersError.textContent = 'অন্তত ২ জন খেলোয়াড়ের নাম ও ফোন নম্বর দিন।';
+      playersError.textContent = t('error.minPlayers');
       playersError.hidden = false;
       if (!invalidInputs.length) invalidInputs.push(addPlayerBtn);
     }
 
     playerRows.forEach((player, index) => {
-      const numberBn = toBn(index + 1);
+      const numberText = num(index + 1);
 
       if (!player.name) {
-        flagError(player.nameInput, 'খেলোয়াড় ' + numberBn + '-এর নাম দিন।');
+        flagError(player.nameInput, 'error.playerName', { n: numberText });
       }
 
       if (!player.phoneText) {
-        flagError(player.phoneInput, 'খেলোয়াড় ' + numberBn + '-এর ফোন নম্বর দিন।');
+        flagError(player.phoneInput, 'error.playerPhoneRequired', { n: numberText });
       } else if (!isValidPhone(player.phoneInput.value)) {
-        flagError(player.phoneInput, 'খেলোয়াড় ' + numberBn + '-এর সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');
+        flagError(player.phoneInput, 'error.playerPhoneInvalid', { n: numberText });
       }
     });
 
     if (invalidInputs.length > 0) {
-      showFormAlert(
-        'ফর্মে ' + toBn(invalidInputs.length) + 'টি তথ্য ঠিক করা দরকার। চিহ্নিত ঘরগুলো আবার দেখুন।'
-      );
+      showFormAlert('error.formSummary', { n: num(invalidInputs.length) });
       const firstInvalid = invalidInputs[0];
       firstInvalid.focus({ preventScroll: true });
       scrollToElement(firstInvalid, 'center');
@@ -270,14 +291,16 @@
     submitBtn.disabled = submitting;
     resetBtn.disabled = submitting;
     addPlayerBtn.disabled = submitting;
-    submitBtnLabel.textContent = submitting ? 'জমা দেওয়া হচ্ছে…' : 'রেজিস্ট্রেশন জমা দিন';
+    submitBtnLabel.textContent = submitting ? t('form.submitting') : t('form.submit');
   }
 
   /* ---------- Registered teams list ---------- */
 
   function renderTeams(teams) {
+    lastTeams = teams.slice();
+    hasLoaded = true;
     publicLoading.hidden = true;
-    publicTeamCount.textContent = toBn(teams.length);
+    publicTeamCount.textContent = num(teams.length);
 
     if (!teams.length) {
       publicTeamsBody.innerHTML = '';
@@ -289,15 +312,21 @@
     publicEmpty.hidden = true;
     publicTableWrap.hidden = false;
 
+    const teamLabel = escapeHtml(t('table.team'));
+    const tournamentLabel = escapeHtml(t('table.tournament'));
+    const captainLabel = escapeHtml(t('table.captain'));
+    const playersLabel = escapeHtml(t('table.players'));
+    const statusLabel = escapeHtml(t('table.status'));
+
     publicTeamsBody.innerHTML = teams.map((team) => {
       const players = Array.isArray(team.players) ? team.players : [];
       return (
         '<tr>' +
-          '<td data-label="দল"><span class="team-name">' + escapeHtml(team.teamName) + '</span></td>' +
-          '<td data-label="টুর্নামেন্ট">' + escapeHtml(team.tournamentName) + '</td>' +
-          '<td data-label="অধিনায়ক">' + escapeHtml(team.captainName) + '</td>' +
-          '<td data-label="খেলোয়াড়">' + toBn(players.length) + ' জন</td>' +
-          '<td data-label="স্ট্যাটাস">' + statusBadge(team.status) + '</td>' +
+          '<td data-label="' + teamLabel + '"><span class="team-name">' + escapeHtml(team.teamName) + '</span></td>' +
+          '<td data-label="' + tournamentLabel + '">' + escapeHtml(I18N.tournamentName(team.tournamentId, team.tournamentName)) + '</td>' +
+          '<td data-label="' + captainLabel + '">' + escapeHtml(team.captainName) + '</td>' +
+          '<td data-label="' + playersLabel + '">' + t('teams.playersCell', { n: num(players.length) }) + '</td>' +
+          '<td data-label="' + statusLabel + '">' + statusBadge(team.status) + '</td>' +
         '</tr>'
       );
     }).join('');
@@ -312,14 +341,29 @@
         store.showNotice('');
       }
     } catch (error) {
-      console.error('দলের তালিকা লোড করা যায়নি।', error);
+      console.error('দলের তালিকা লোড করা যায়নি। / Could not load the team list.', error);
       if (typeof store.showNotice === 'function') {
-        store.showNotice(
-          'দলগুলোর অনলাইন তালিকা লোড করা যায়নি। ইন্টারনেট ঠিক হলে পেজটি রিফ্রেশ করুন।'
-        );
+        store.showNotice('error.listFailed');
       }
     }
   }
+
+  /* ---------- Language ---------- */
+
+  function refreshLanguage() {
+    I18N.apply();
+    syncPlayerRows();
+    if (hasLoaded) renderTeams(lastTeams);
+    if (lastAlertKey && !formAlert.hidden) {
+      formAlertText.textContent = t(lastAlertKey, lastAlertVars);
+    }
+    if (lastSuccessTeam && !successBanner.hidden) {
+      showSuccess(lastSuccessTeam, { focus: false });
+    }
+    submitBtnLabel.textContent = isSubmitting ? t('form.submitting') : t('form.submit');
+  }
+
+  I18N.onChange(refreshLanguage);
 
   /* ---------- Events ---------- */
 
@@ -400,9 +444,9 @@
       showSuccess(savedTeam);
       await refreshTeams();
     } catch (error) {
-      console.error('দল সংরক্ষণ করা যায়নি।', error);
+      console.error('দল সংরক্ষণ করা যায়নি। / Could not save the team.', error);
       setSubmitting(false);
-      showFormAlert('দল সংরক্ষণ করা যায়নি। ইন্টারনেট ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।');
+      showFormAlert('error.saveFailed');
       scrollToElement(formAlert, 'center');
     }
   });
@@ -413,14 +457,14 @@
     try {
       tournaments = await store.listTournaments();
     } catch (error) {
-      console.error('টুর্নামেন্টের তালিকা লোড করা যায়নি।', error);
+      console.error('টুর্নামেন্টের তালিকা লোড করা যায়নি। / Could not load the tournament list.', error);
       tournaments = [];
     }
 
     tournaments.forEach((tournament) => {
       const option = document.createElement('option');
       option.value = tournament.id;
-      option.textContent = tournament.name;
+      option.textContent = I18N.tournamentName(tournament.id, tournament.name);
       tournamentSelect.appendChild(option);
     });
 
@@ -430,6 +474,13 @@
       refreshTeams();
     });
   }
+
+  I18N.onChange(() => {
+    tournaments.forEach((tournament) => {
+      const option = tournamentSelect.querySelector('option[value="' + tournament.id + '"]');
+      if (option) option.textContent = I18N.tournamentName(tournament.id, tournament.name);
+    });
+  });
 
   init();
 })();
