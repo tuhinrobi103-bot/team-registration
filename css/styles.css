@@ -4,6 +4,7 @@
 
 :root {
   --font-bn: 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', 'SolaimanLipi', system-ui, sans-serif;
+  --font-en: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --bg: #f3f6f1;
   --surface: #ffffff;
   --surface-soft: #f8faf7;
@@ -61,6 +62,11 @@ body {
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* English mode uses a Latin font; Bangla mode keeps the Bangla font. */
+html[lang='en'] body {
+  font-family: var(--font-en);
 }
 
 body.modal-open {
@@ -174,6 +180,55 @@ button {
 .brand-mark .icon {
   width: 22px;
   height: 22px;
+}
+
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.lang-btn {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn:hover {
+  color: var(--ink);
+  background: #f2f6f2;
+}
+
+.lang-btn:focus-visible {
+  outline: 3px solid rgba(19, 122, 75, 0.35);
+  outline-offset: 2px;
+}
+
+.lang-btn.active {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  box-shadow: 0 1px 4px rgba(16, 40, 28, 0.08);
 }
 
 .main-nav {
@@ -1816,6 +1871,15 @@ dialog.modal[open]::backdrop {
   .nav-link {
     padding: 7px 11px;
     font-size: 0.87rem;
+  }
+
+  .header-end {
+    gap: 6px;
+  }
+
+  .lang-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
   }
 
   .page-shell {
