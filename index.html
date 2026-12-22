@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="টুর্নামেন্টের জন্য দল রেজিস্ট্রেশন করুন। দলের নাম, অধিনায়ক ও খেলোয়াড়ের তথ্য দিয়ে সহজে ফর্ম জমা দিন।">
+  <meta name="description" content="Register your team for the tournament. Fill in the team name, captain and player details in one simple form.">
   <meta name="theme-color" content="#137a4b">
-  <title>টিম রেজিস্ট্রেশন | টুর্নামেন্ট হাব</title>
+  <title>Team Registration | Tournament Hub</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-page="public">
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-trophy" viewBox="0 0 24 24">
       <path d="M8 21h8"></path>
@@ -46,16 +46,22 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="index.html" aria-label="টুর্নামেন্ট হাব — হোমপেজ">
+      <a class="brand" href="index.html" aria-label="Tournament Hub — home page" data-i18n-aria-label="brand.home">
         <span class="brand-mark" aria-hidden="true">
           <svg class="icon"><use href="#i-trophy"></use></svg>
         </span>
-        <span>টুর্নামেন্ট হাব</span>
+        <span data-i18n="brand.name">Tournament Hub</span>
       </a>
-      <nav class="main-nav" aria-label="প্রধান মেনু">
-        <a class="nav-link active" href="index.html" aria-current="page">রেজিস্ট্রেশন</a>
-        <a class="nav-link" href="admin.html">অ্যাডমিন</a>
-      </nav>
+      <div class="header-end">
+        <nav class="main-nav" aria-label="Main menu" data-i18n-aria-label="nav.label">
+          <a class="nav-link active" href="index.html" aria-current="page" data-i18n="nav.registration">Registration</a>
+          <a class="nav-link" href="admin.html" data-i18n="nav.admin">Admin</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.label">
+          <button type="button" class="lang-btn" data-lang-set="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" data-lang-set="bn" aria-pressed="false">বাংলা</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -63,21 +69,21 @@
     <div id="storeNotice" class="alert alert-warning store-notice" role="status" hidden></div>
 
     <section class="hero" aria-labelledby="pageTitle">
-      <p class="eyebrow">টুর্নামেন্ট রেজিস্ট্রেশন</p>
-      <h1 id="pageTitle">টিম রেজিস্ট্রেশন</h1>
-      <p class="lead">আপনার দলকে টুর্নামেন্টে নামাতে নিচের ফর্মটি পূরণ করুন। জমা দেওয়ার পর অ্যাডমিন দলটি অনুমোদন করবেন।</p>
-      <ul class="hero-points" aria-label="রেজিস্ট্রেশনের সুবিধা">
+      <p class="eyebrow" data-i18n="public.eyebrow">Tournament registration</p>
+      <h1 id="pageTitle" data-i18n="public.h1">Team Registration</h1>
+      <p class="lead" data-i18n="public.lead">Fill in the form below to enter your team in the tournament. An admin will review the team after you submit it.</p>
+      <ul class="hero-points" aria-label="Why register" data-i18n-aria-label="public.pointsLabel">
         <li>
           <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-          মোবাইল থেকেই জমা দিন
+          <span data-i18n="public.point1">Submit from your phone</span>
         </li>
         <li>
           <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-          জমা দিলেই তালিকায় যুক্ত
+          <span data-i18n="public.point2">Your team appears in the list at once</span>
         </li>
         <li>
           <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-          অনুমোদনের পর নিশ্চিত
+          <span data-i18n="public.point3">Confirmed after approval</span>
         </li>
       </ul>
     </section>
@@ -85,10 +91,10 @@
     <section class="card form-card" aria-labelledby="formTitle">
       <div class="card-heading">
         <div>
-          <h2 id="formTitle">রেজিস্ট্রেশন ফর্ম</h2>
-          <p>তারকা (<span class="req" aria-hidden="true">*</span><span class="sr-only">আবশ্যক</span>) চিহ্নিত ঘরগুলো পূরণ করা বাধ্যতামূলক।</p>
+          <h2 id="formTitle" data-i18n="form.title">Registration form</h2>
+          <p data-i18n="form.requiredNote">Fields marked with a star (*) are required.</p>
         </div>
-        <span class="form-tag">নতুন দল</span>
+        <span class="form-tag" data-i18n="form.tag">New team</span>
       </div>
 
       <div id="successBanner" class="alert alert-success success-banner" role="status" tabindex="-1" hidden>
@@ -96,10 +102,10 @@
           <svg class="icon"><use href="#i-check"></use></svg>
         </span>
         <div class="alert-body">
-          <strong>দল সফলভাবে রেজিস্টার হয়েছে!</strong>
+          <strong data-i18n="form.successTitle">Team registered successfully!</strong>
           <p id="successText"></p>
         </div>
-        <button type="button" class="alert-close" id="closeSuccessBtn" aria-label="বার্তা বন্ধ করুন" title="বার্তা বন্ধ করুন">
+        <button type="button" class="alert-close" id="closeSuccessBtn" aria-label="Close message" title="Close message">
           <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
         </button>
       </div>
@@ -116,35 +122,35 @@
       <form id="registrationForm" novalidate>
         <section class="form-section" aria-labelledby="teamSectionTitle">
           <h3 class="section-title" id="teamSectionTitle">
-            <span class="step-number" aria-hidden="true">১</span>
-            দলের তথ্য
+            <span class="step-number" aria-hidden="true" data-i18n="form.step1">1</span>
+            <span data-i18n="form.teamSection">Team details</span>
           </h3>
           <div class="field-grid">
             <div class="field">
-              <label for="teamName">দলের নাম <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>
-              <input type="text" id="teamName" name="teamName" maxlength="60" placeholder="যেমন: ঢাকা টাইগার্স" autocomplete="organization" required aria-describedby="teamNameError">
+              <label for="teamName"><span data-i18n="form.teamName">Team name</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>
+              <input type="text" id="teamName" name="teamName" maxlength="60" placeholder="e.g. Dhaka Tigers" data-i18n-placeholder="form.teamNamePh" autocomplete="organization" required aria-describedby="teamNameError">
               <p class="field-error" id="teamNameError" hidden></p>
             </div>
 
             <div class="field">
-              <label for="tournament">টুর্নামেন্ট <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>
+              <label for="tournament"><span data-i18n="form.tournament">Tournament</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>
               <div class="select-wrap">
                 <select id="tournament" name="tournament" required aria-describedby="tournamentError">
-                  <option value="">টুর্নামেন্ট নির্বাচন করুন</option>
+                  <option value="" data-i18n="form.tournamentPh">Select a tournament</option>
                 </select>
               </div>
               <p class="field-error" id="tournamentError" hidden></p>
             </div>
 
             <div class="field">
-              <label for="captainName">অধিনায়কের নাম <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>
-              <input type="text" id="captainName" name="captainName" maxlength="60" placeholder="অধিনায়কের পূর্ণ নাম" autocomplete="name" required aria-describedby="captainNameError">
+              <label for="captainName"><span data-i18n="form.captainName">Captain name</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>
+              <input type="text" id="captainName" name="captainName" maxlength="60" placeholder="Full name of the captain" data-i18n-placeholder="form.captainNamePh" autocomplete="name" required aria-describedby="captainNameError">
               <p class="field-error" id="captainNameError" hidden></p>
             </div>
 
             <div class="field">
-              <label for="captainPhone">অধিনায়কের ফোন নম্বর <span class="req" aria-hidden="true">*</span><span class="sr-only"> (আবশ্যক)</span></label>
-              <input type="tel" id="captainPhone" name="captainPhone" maxlength="20" placeholder="০১৭১২৩৪৫৬৭৮" inputmode="tel" autocomplete="tel" required aria-describedby="captainPhoneError">
+              <label for="captainPhone"><span data-i18n="form.captainPhone">Captain phone number</span> <span class="req" aria-hidden="true">*</span><span class="sr-only" data-i18n="form.required"> (required)</span></label>
+              <input type="tel" id="captainPhone" name="captainPhone" maxlength="20" placeholder="01712345678" data-i18n-placeholder="form.phonePh" inputmode="tel" autocomplete="tel" required aria-describedby="captainPhoneError">
               <p class="field-error" id="captainPhoneError" hidden></p>
             </div>
           </div>
@@ -152,26 +158,26 @@
 
         <section class="form-section" aria-labelledby="playersSectionTitle">
           <h3 class="section-title" id="playersSectionTitle">
-            <span class="step-number" aria-hidden="true">২</span>
-            খেলোয়াড়ের তালিকা
+            <span class="step-number" aria-hidden="true" data-i18n="form.step2">2</span>
+            <span data-i18n="form.playersSection">Player list</span>
           </h3>
-          <p class="section-hint">অন্তত ২ জন খেলোয়াড়ের নাম ও ফোন নম্বর দিন। দলে আরও সদস্য থাকলে তাঁদেরও যোগ করুন।</p>
+          <p class="section-hint" data-i18n="form.playersHint">Add the name and phone number of at least 2 players. Add more members if the team has them.</p>
 
           <div id="playersList" class="players-list"></div>
           <p class="field-error" id="playersError" hidden></p>
 
           <button type="button" class="btn btn-add-player" id="addPlayerBtn">
             <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-            আরও খেলোয়াড় যোগ করুন
+            <span data-i18n="form.addPlayer">Add another player</span>
           </button>
         </section>
 
         <div class="form-actions">
           <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
-            <span id="submitBtnLabel">রেজিস্ট্রেশন জমা দিন</span>
+            <span id="submitBtnLabel" data-i18n="form.submit">Submit registration</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
           </button>
-          <button type="reset" class="btn btn-ghost btn-lg" id="resetBtn">ফর্ম মুছুন</button>
+          <button type="reset" class="btn btn-ghost btn-lg" id="resetBtn" data-i18n="form.reset">Clear form</button>
         </div>
       </form>
     </section>
@@ -179,31 +185,31 @@
     <section class="card table-card" aria-labelledby="registeredTeamsTitle">
       <div class="card-head">
         <div>
-          <h2 id="registeredTeamsTitle">রেজিস্টার্ড দল</h2>
-          <p>সর্বশেষ জমা দেওয়া দল সবার আগে দেখা যাচ্ছে।</p>
+          <h2 id="registeredTeamsTitle" data-i18n="teams.title">Registered teams</h2>
+          <p data-i18n="teams.subtitle">The newest team is shown first.</p>
         </div>
-        <span class="count-pill">মোট <b id="publicTeamCount">০</b>টি দল</span>
+        <span class="count-pill"><span data-i18n="teams.countLead">Total</span> <b id="publicTeamCount">0</b><span data-i18n="teams.countTail"> teams</span></span>
       </div>
 
-      <p class="table-loading" id="publicLoading">দলগুলো লোড হচ্ছে…</p>
+      <p class="table-loading" id="publicLoading" data-i18n="teams.loading">Loading teams…</p>
 
       <div id="publicEmpty" class="empty-state" hidden>
         <div class="empty-icon" aria-hidden="true">
           <svg class="icon"><use href="#i-users"></use></svg>
         </div>
-        <h3>এখনও কোনো দল রেজিস্টার হয়নি</h3>
-        <p>প্রথম দল হিসেবে আপনার দল যুক্ত করুন। ফর্ম জমা দিলেই দলটি এখানে দেখা যাবে।</p>
+        <h3 data-i18n="teams.emptyTitle">No teams yet</h3>
+        <p data-i18n="teams.emptyText">Be the first. Submit the form and your team will appear here.</p>
       </div>
 
       <div class="table-wrap" id="publicTableWrap" hidden>
-        <table class="data-table" aria-label="রেজিস্টার্ড দলের তালিকা">
+        <table class="data-table" aria-label="Registered teams">
           <thead>
             <tr>
-              <th scope="col">দল</th>
-              <th scope="col">টুর্নামেন্ট</th>
-              <th scope="col">অধিনায়ক</th>
-              <th scope="col">খেলোয়াড়</th>
-              <th scope="col">স্ট্যাটাস</th>
+              <th scope="col" data-i18n="table.team">Team</th>
+              <th scope="col" data-i18n="table.tournament">Tournament</th>
+              <th scope="col" data-i18n="table.captain">Captain</th>
+              <th scope="col" data-i18n="table.players">Players</th>
+              <th scope="col" data-i18n="table.status">Status</th>
             </tr>
           </thead>
           <tbody id="publicTeamsBody"></tbody>
@@ -214,11 +220,12 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>টুর্নামেন্ট হাব — দল রেজিস্ট্রেশন ও ব্যবস্থাপনা</p>
-      <p>সব দল এক জায়গায় অনলাইনে সংরক্ষিত থাকে</p>
+      <p data-i18n="footer.line1">Tournament Hub — team registration and management</p>
+      <p data-i18n="footer.line2">All teams are saved online in one place</p>
     </div>
   </footer>
 
+  <script src="js/i18n.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/store.js"></script>

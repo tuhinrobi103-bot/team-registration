@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="টুর্নামেন্টের দল রেজিস্ট্রেশন দেখুন, অনুমোদন করুন, প্রত্যাখ্যান করুন এবং পরিচালনা করুন।">
+  <meta name="description" content="Open the registered teams, approve or reject them and manage their details.">
   <meta name="theme-color" content="#137a4b">
-  <title>অ্যাডমিন প্যানেল | টুর্নামেন্ট হাব</title>
+  <title>Admin Panel | Tournament Hub</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-page="admin">
   <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-trophy" viewBox="0 0 24 24">
       <path d="M8 21h8"></path>
@@ -54,16 +54,22 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="index.html" aria-label="টুর্নামেন্ট হাব — হোমপেজ">
+      <a class="brand" href="index.html" aria-label="Tournament Hub — home page" data-i18n-aria-label="brand.home">
         <span class="brand-mark" aria-hidden="true">
           <svg class="icon"><use href="#i-trophy"></use></svg>
         </span>
-        <span>টুর্নামেন্ট হাব</span>
+        <span data-i18n="brand.name">Tournament Hub</span>
       </a>
-      <nav class="main-nav" aria-label="প্রধান মেনু">
-        <a class="nav-link" href="index.html">রেজিস্ট্রেশন</a>
-        <a class="nav-link active" href="admin.html" aria-current="page">অ্যাডমিন</a>
-      </nav>
+      <div class="header-end">
+        <nav class="main-nav" aria-label="Main menu" data-i18n-aria-label="nav.label">
+          <a class="nav-link" href="index.html" data-i18n="nav.registration">Registration</a>
+          <a class="nav-link active" href="admin.html" aria-current="page" data-i18n="nav.admin">Admin</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.label">
+          <button type="button" class="lang-btn" data-lang-set="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" data-lang-set="bn" aria-pressed="false">বাংলা</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -76,22 +82,22 @@
         <div class="login-icon" aria-hidden="true">
           <svg class="icon"><use href="#i-lock"></use></svg>
         </div>
-        <p class="eyebrow">শুধু অনুমোদিত ব্যবহারকারীর জন্য</p>
-        <h1 id="loginTitle" tabindex="-1">অ্যাডমিন লগইন</h1>
-        <p class="lead">দল অনুমোদন ও রেজিস্ট্রেশন পরিচালনা করতে নিচে আপনার ইউজারনেম ও পাসওয়ার্ড দিন।</p>
+        <p class="eyebrow" data-i18n="login.eyebrow">Authorised users only</p>
+        <h1 id="loginTitle" tabindex="-1" data-i18n="login.title">Admin login</h1>
+        <p class="lead" data-i18n="login.lead">Enter your username and password to approve teams and manage registrations.</p>
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="field">
-            <label for="adminUsername">ইউজারনেম</label>
-            <input type="text" id="adminUsername" name="username" maxlength="60" placeholder="আপনার ইউজারনেম লিখুন" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="adminUsernameError">
+            <label for="adminUsername" data-i18n="login.username">Username</label>
+            <input type="text" id="adminUsername" name="username" maxlength="60" placeholder="Enter your username" data-i18n-placeholder="login.usernamePh" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="adminUsernameError">
             <p class="field-error" id="adminUsernameError" hidden></p>
           </div>
 
           <div class="field">
-            <label for="adminPassword">পাসওয়ার্ড</label>
+            <label for="adminPassword" data-i18n="login.password">Password</label>
             <div class="password-wrap">
-              <input type="password" id="adminPassword" name="password" maxlength="100" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password" required aria-describedby="adminPasswordError">
-              <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false">দেখান</button>
+              <input type="password" id="adminPassword" name="password" maxlength="100" placeholder="Enter your password" data-i18n-placeholder="login.passwordPh" autocomplete="current-password" required aria-describedby="adminPasswordError">
+              <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Show password" aria-pressed="false" data-i18n="login.show" data-i18n-aria-label="login.showAria">Show</button>
             </div>
             <p class="field-error" id="adminPasswordError" hidden></p>
           </div>
@@ -105,7 +111,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn">লগইন করুন</button>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn" data-i18n="login.button">Log in</button>
         </form>
       </div>
     </section>
@@ -114,24 +120,24 @@
     <section id="dashboardView" aria-labelledby="dashboardTitle" hidden>
       <div class="page-heading">
         <div class="page-heading-copy">
-          <p class="eyebrow">ব্যবস্থাপনা কেন্দ্র</p>
-          <h1 id="dashboardTitle" tabindex="-1">অ্যাডমিন প্যানেল</h1>
-          <p class="lead">দল অনুমোদন করুন, খেলোয়াড়ের তালিকা দেখুন এবং রেজিস্ট্রেশন পরিচালনা করুন।</p>
+          <p class="eyebrow" data-i18n="dashboard.eyebrow">Management centre</p>
+          <h1 id="dashboardTitle" tabindex="-1" data-i18n="dashboard.title">Admin panel</h1>
+          <p class="lead" data-i18n="dashboard.lead">Approve teams, view player lists and manage registrations.</p>
         </div>
         <button type="button" class="btn btn-ghost" id="logoutBtn">
           <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-          লগআউট
+          <span data-i18n="dashboard.logout">Log out</span>
         </button>
       </div>
 
-      <div class="stats-grid" aria-label="দলের পরিসংখ্যান">
+      <div class="stats-grid" aria-label="Team statistics">
         <article class="stat-card stat-total">
           <span class="stat-icon" aria-hidden="true">
             <svg class="icon"><use href="#i-users"></use></svg>
           </span>
           <div class="stat-copy">
-            <span class="stat-label">মোট দল</span>
-            <strong class="stat-value" id="statTotal">০</strong>
+            <span class="stat-label" data-i18n="stats.total">Total teams</span>
+            <strong class="stat-value" id="statTotal">0</strong>
           </div>
         </article>
 
@@ -140,8 +146,8 @@
             <svg class="icon"><use href="#i-check-circle"></use></svg>
           </span>
           <div class="stat-copy">
-            <span class="stat-label">অনুমোদিত</span>
-            <strong class="stat-value" id="statApproved">০</strong>
+            <span class="stat-label" data-i18n="stats.approved">Approved</span>
+            <strong class="stat-value" id="statApproved">0</strong>
           </div>
         </article>
 
@@ -150,8 +156,8 @@
             <svg class="icon"><use href="#i-clock"></use></svg>
           </span>
           <div class="stat-copy">
-            <span class="stat-label">অপেক্ষমাণ</span>
-            <strong class="stat-value" id="statPending">০</strong>
+            <span class="stat-label" data-i18n="stats.pending">Pending</span>
+            <strong class="stat-value" id="statPending">0</strong>
           </div>
         </article>
       </div>
@@ -159,34 +165,34 @@
       <div class="card table-card">
         <div class="card-head">
           <div>
-            <h2>সব রেজিস্ট্রেশন</h2>
-            <p>এখান থেকে দল অনুমোদন, প্রত্যাখ্যান বা মুছে ফেলা যায়।</p>
+            <h2 data-i18n="admin.tableTitle">All registrations</h2>
+            <p data-i18n="admin.tableSubtitle">Approve, reject or delete teams here.</p>
           </div>
-          <span class="count-pill">মোট <b id="adminTeamCount">০</b>টি দল</span>
+          <span class="count-pill"><span data-i18n="teams.countLead">Total</span> <b id="adminTeamCount">0</b><span data-i18n="teams.countTail"> teams</span></span>
         </div>
 
-        <p class="table-loading" id="adminLoading">দলগুলো লোড হচ্ছে…</p>
+        <p class="table-loading" id="adminLoading" data-i18n="admin.loading">Loading teams…</p>
 
         <div id="adminEmpty" class="empty-state" hidden>
           <div class="empty-icon" aria-hidden="true">
             <svg class="icon"><use href="#i-users"></use></svg>
           </div>
-          <h3>এখনও কোনো দল রেজিস্টার হয়নি</h3>
-          <p>কেউ ফর্ম জমা দিলে দলটি এখানে দেখা যাবে। এরপর আপনি দলটি অনুমোদন বা প্রত্যাখ্যান করতে পারবেন।</p>
-          <a class="btn btn-primary" href="index.html">রেজিস্ট্রেশন পেজে যান</a>
+          <h3 data-i18n="admin.emptyTitle">No teams yet</h3>
+          <p data-i18n="admin.emptyText">A team appears here when someone submits the form. Then you can approve or reject it.</p>
+          <a class="btn btn-primary" href="index.html" data-i18n="admin.emptyLink">Go to the registration page</a>
         </div>
 
         <div class="table-wrap" id="adminTableWrap" hidden>
-          <table class="data-table admin-table" aria-label="সব রেজিস্ট্রেশনের তালিকা">
+          <table class="data-table admin-table" aria-label="All registrations">
             <thead>
               <tr>
-                <th scope="col">দলের নাম</th>
-                <th scope="col">টুর্নামেন্ট</th>
-                <th scope="col">অধিনায়ক</th>
-                <th scope="col">ফোন</th>
-                <th scope="col">খেলোয়াড়</th>
-                <th scope="col">স্ট্যাটাস</th>
-                <th scope="col">কার্যক্রম</th>
+                <th scope="col" data-i18n="table.playerName">Team name</th>
+                <th scope="col" data-i18n="table.tournament">Tournament</th>
+                <th scope="col" data-i18n="table.captain">Captain</th>
+                <th scope="col" data-i18n="table.phone">Phone</th>
+                <th scope="col" data-i18n="table.players">Players</th>
+                <th scope="col" data-i18n="table.status">Status</th>
+                <th scope="col" data-i18n="table.actions">Actions</th>
               </tr>
             </thead>
             <tbody id="adminTeamsBody"></tbody>
@@ -198,8 +204,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>টুর্নামেন্ট হাব — দল রেজিস্ট্রেশন ও ব্যবস্থাপনা</p>
-      <p>সব দল এক জায়গায় অনলাইনে সংরক্ষিত থাকে</p>
+      <p data-i18n="footer.line1">Tournament Hub — team registration and management</p>
+      <p data-i18n="footer.line2">All teams are saved online in one place</p>
     </div>
   </footer>
 
@@ -213,17 +219,17 @@
     <div class="modal-card">
       <div class="modal-head">
         <div class="modal-head-copy">
-          <p class="modal-eyebrow">দলের বিস্তারিত</p>
-          <h2 id="playersDialogTitle">দলের নাম</h2>
+          <p class="modal-eyebrow" data-i18n="dialog.detailsEyebrow">Team details</p>
+          <h2 id="playersDialogTitle" data-i18n="dialog.defaultTeamName">Team name</h2>
           <p class="modal-sub" id="playersDialogSub"></p>
         </div>
-        <button type="button" class="modal-close" data-close-dialog="playersDialog" aria-label="বন্ধ করুন" title="বন্ধ করুন">
+        <button type="button" class="modal-close" data-close-dialog="playersDialog" aria-label="Close" title="Close">
           <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
         </button>
       </div>
       <div id="playersDialogBody"></div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-close-dialog="playersDialog">বন্ধ করুন</button>
+        <button type="button" class="btn btn-ghost" data-close-dialog="playersDialog" data-i18n="dialog.close">Close</button>
       </div>
     </div>
   </dialog>
@@ -234,15 +240,16 @@
       <div class="modal-icon danger" aria-hidden="true">
         <svg class="icon"><use href="#i-trash"></use></svg>
       </div>
-      <h2 id="deleteDialogTitle">দল মুছে ফেলবেন?</h2>
+      <h2 id="deleteDialogTitle" data-i18n="dialog.deleteTitle">Delete this team?</h2>
       <p id="deleteDialogText" class="modal-text"></p>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" data-close-dialog="deleteDialog">বাতিল করুন</button>
-        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">হ্যাঁ, মুছুন</button>
+        <button type="button" class="btn btn-ghost" data-close-dialog="deleteDialog" data-i18n="dialog.cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn" data-i18n="dialog.confirmDelete">Yes, delete</button>
       </div>
     </div>
   </dialog>
 
+  <script src="js/i18n.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/store.js"></script>
