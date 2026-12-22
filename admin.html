@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="টুর্নামেন্টের দল রেজিস্ট্রেশন দেখুন, অনুমোদন করুন, প্রত্যাখ্যান করুন এবং পরিচালনা করুন।">
+  <meta name="theme-color" content="#137a4b">
+  <title>অ্যাডমিন প্যানেল | টুর্নামেন্ট হাব</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M8 21h8"></path>
+      <path d="M12 17v4"></path>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+      <path d="M7 6H4v2a3 3 0 0 0 3 3"></path>
+      <path d="M17 6h3v2a3 3 0 0 1-3 3"></path>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9" cy="7" r="4"></circle>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+      <path d="m9 11 3 3L22 4"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18"></path>
+      <path d="m6 6 12 12"></path>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18"></path>
+      <path d="M8 6V4h8v2"></path>
+      <path d="M19 6l-1 14H6L5 6"></path>
+      <path d="M10 11v6"></path>
+      <path d="M14 11v6"></path>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="টুর্নামেন্ট হাব — হোমপেজ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#i-trophy"></use></svg>
+        </span>
+        <span>টুর্নামেন্ট হাব</span>
+      </a>
+      <nav class="main-nav" aria-label="প্রধান মেনু">
+        <a class="nav-link" href="index.html">রেজিস্ট্রেশন</a>
+        <a class="nav-link active" href="admin.html" aria-current="page">অ্যাডমিন</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell" id="mainContent">
+    <div id="storeNotice" class="alert alert-warning store-notice" role="status" hidden></div>
+
+    <!-- Login view -->
+    <section id="loginView" class="login-shell" aria-labelledby="loginTitle">
+      <div class="card login-card">
+        <div class="login-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+        </div>
+        <p class="eyebrow">শুধু অনুমোদিত ব্যবহারকারীর জন্য</p>
+        <h1 id="loginTitle" tabindex="-1">অ্যাডমিন লগইন</h1>
+        <p class="lead">দল অনুমোদন ও রেজিস্ট্রেশন পরিচালনা করতে নিচে আপনার ইউজারনেম ও পাসওয়ার্ড দিন।</p>
+
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="field">
+            <label for="adminUsername">ইউজারনেম</label>
+            <input type="text" id="adminUsername" name="username" maxlength="60" placeholder="আপনার ইউজারনেম লিখুন" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="adminUsernameError">
+            <p class="field-error" id="adminUsernameError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="adminPassword">পাসওয়ার্ড</label>
+            <div class="password-wrap">
+              <input type="password" id="adminPassword" name="password" maxlength="100" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password" required aria-describedby="adminPasswordError">
+              <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false">দেখান</button>
+            </div>
+            <p class="field-error" id="adminPasswordError" hidden></p>
+          </div>
+
+          <div id="loginError" class="alert alert-error" role="alert" hidden>
+            <span class="alert-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-x"></use></svg>
+            </span>
+            <div class="alert-body">
+              <p id="loginErrorText"></p>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn">লগইন করুন</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard view -->
+    <section id="dashboardView" aria-labelledby="dashboardTitle" hidden>
+      <div class="page-heading">
+        <div class="page-heading-copy">
+          <p class="eyebrow">ব্যবস্থাপনা কেন্দ্র</p>
+          <h1 id="dashboardTitle" tabindex="-1">অ্যাডমিন প্যানেল</h1>
+          <p class="lead">দল অনুমোদন করুন, খেলোয়াড়ের তালিকা দেখুন এবং রেজিস্ট্রেশন পরিচালনা করুন।</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="logoutBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          লগআউট
+        </button>
+      </div>
+
+      <div class="stats-grid" aria-label="দলের পরিসংখ্যান">
+        <article class="stat-card stat-total">
+          <span class="stat-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-users"></use></svg>
+          </span>
+          <div class="stat-copy">
+            <span class="stat-label">মোট দল</span>
+            <strong class="stat-value" id="statTotal">০</strong>
+          </div>
+        </article>
+
+        <article class="stat-card stat-approved">
+          <span class="stat-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-check-circle"></use></svg>
+          </span>
+          <div class="stat-copy">
+            <span class="stat-label">অনুমোদিত</span>
+            <strong class="stat-value" id="statApproved">০</strong>
+          </div>
+        </article>
+
+        <article class="stat-card stat-pending">
+          <span class="stat-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-clock"></use></svg>
+          </span>
+          <div class="stat-copy">
+            <span class="stat-label">অপেক্ষমাণ</span>
+            <strong class="stat-value" id="statPending">০</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <div>
+            <h2>সব রেজিস্ট্রেশন</h2>
+            <p>এখান থেকে দল অনুমোদন, প্রত্যাখ্যান বা মুছে ফেলা যায়।</p>
+          </div>
+          <span class="count-pill">মোট <b id="adminTeamCount">০</b>টি দল</span>
+        </div>
+
+        <p class="table-loading" id="adminLoading">দলগুলো লোড হচ্ছে…</p>
+
+        <div id="adminEmpty" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-users"></use></svg>
+          </div>
+          <h3>এখনও কোনো দল রেজিস্টার হয়নি</h3>
+          <p>কেউ ফর্ম জমা দিলে দলটি এখানে দেখা যাবে। এরপর আপনি দলটি অনুমোদন বা প্রত্যাখ্যান করতে পারবেন।</p>
+          <a class="btn btn-primary" href="index.html">রেজিস্ট্রেশন পেজে যান</a>
+        </div>
+
+        <div class="table-wrap" id="adminTableWrap" hidden>
+          <table class="data-table admin-table" aria-label="সব রেজিস্ট্রেশনের তালিকা">
+            <thead>
+              <tr>
+                <th scope="col">দলের নাম</th>
+                <th scope="col">টুর্নামেন্ট</th>
+                <th scope="col">অধিনায়ক</th>
+                <th scope="col">ফোন</th>
+                <th scope="col">খেলোয়াড়</th>
+                <th scope="col">স্ট্যাটাস</th>
+                <th scope="col">কার্যক্রম</th>
+              </tr>
+            </thead>
+            <tbody id="adminTeamsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>টুর্নামেন্ট হাব — দল রেজিস্ট্রেশন ও ব্যবস্থাপনা</p>
+      <p>সব দল এক জায়গায় অনলাইনে সংরক্ষিত থাকে</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Player list dialog -->
+  <dialog id="playersDialog" class="modal" aria-labelledby="playersDialogTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-copy">
+          <p class="modal-eyebrow">দলের বিস্তারিত</p>
+          <h2 id="playersDialogTitle">দলের নাম</h2>
+          <p class="modal-sub" id="playersDialogSub"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-dialog="playersDialog" aria-label="বন্ধ করুন" title="বন্ধ করুন">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div id="playersDialogBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-dialog="playersDialog">বন্ধ করুন</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Delete confirmation dialog -->
+  <dialog id="deleteDialog" class="modal modal-sm" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogText">
+    <div class="modal-card">
+      <div class="modal-icon danger" aria-hidden="true">
+        <svg class="icon"><use href="#i-trash"></use></svg>
+      </div>
+      <h2 id="deleteDialogTitle">দল মুছে ফেলবেন?</h2>
+      <p id="deleteDialogText" class="modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-dialog="deleteDialog">বাতিল করুন</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">হ্যাঁ, মুছুন</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/utils.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
