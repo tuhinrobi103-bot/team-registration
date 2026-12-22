@@ -45,12 +45,16 @@
     { id: 'youth-volleyball-2026', name: 'যুব ভলিবল চ্যাম্পিয়নশিপ ২০২৬' },
   ]);
 
-  const NOTICE_OFFLINE =
-    'অনলাইন ডাটাবেসে সংযোগ করা যায়নি। এখন দলগুলো শুধু এই ব্রাউজারে সংরক্ষিত হচ্ছে। ' +
-    'অন্য ফোন বা ব্রাউজারে এগুলো দেখা যাবে না। ইন্টারনেট ঠিক হলে পেজটি রিফ্রেশ করুন।';
+  // Notice text lives in js/i18n.js so it follows the chosen language.
+  const NOTICE_OFFLINE = 'notice.offline';
+  const NOTICE_SYNC_ERROR = 'notice.syncError';
 
-  const NOTICE_SYNC_ERROR =
-    'অনলাইনের তালিকা হালনাগাদ করা যায়নি। ইন্টারনেট ঠিক হলে পেজটি রিফ্রেশ করুন।';
+  let currentNoticeKey = '';
+
+  function T(key) {
+    if (window.I18N && typeof window.I18N.t === 'function') return window.I18N.t(key);
+    return key;
+  }
 
   function newId() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -147,11 +151,11 @@
 
     async updateStatus(id, status) {
       if (VALID_STATUSES.indexOf(status) === -1) {
-        throw new Error('অবৈধ স্ট্যাটাস।');
+        throw new Error(T('error.invalidStatus'));
       }
       const teams = this._read();
       const team = teams.find((item) => item.id === id);
-      if (!team) throw new Error('দলটি পাওয়া যায়নি।');
+      if (!team) throw new Error(T('error.teamNotFound'));
 
       team.status = status;
       team.updatedAt = new Date().toISOString();
@@ -162,7 +166,7 @@
     async remove(id) {
       const teams = this._read();
       const remaining = teams.filter((item) => item.id !== id);
-      if (remaining.length === teams.length) throw new Error('দলটি পাওয়া যায়নি।');
+      if (remaining.length === teams.length) throw new Error(T('error.teamNotFound'));
       this._write(remaining);
       return true;
     }
@@ -262,7 +266,7 @@
 
     async updateStatus(id, status) {
       if (VALID_STATUSES.indexOf(status) === -1) {
-        throw new Error('অবৈধ স্ট্যাটাস।');
+        throw new Error(T('error.invalidStatus'));
       }
       const updatedAt = new Date().toISOString();
       await this.sdk.updateDoc(this._document(id), { status: status, updatedAt: updatedAt });
@@ -303,7 +307,7 @@
      ========================================================================== */
 
   // A slow connection must not freeze the page. After this many milliseconds an
-  // online operation gives up and the user sees a Bengali message.
+  // online operation gives up and the user sees a message.
   const READ_TIMEOUT_MS = 45000;
   const WRITE_TIMEOUT_MS = 25000;
 
@@ -323,18 +327,26 @@
     });
   }
 
-  function showNotice(message) {
+  // `key` is an i18n key, for example 'notice.offline'. An empty value hides it.
+  function showNotice(key) {
+    currentNoticeKey = key || '';
+
     const notice = document.getElementById('storeNotice');
     if (!notice) return;
 
-    if (!message) {
+    if (!currentNoticeKey) {
       notice.hidden = true;
       notice.textContent = '';
       return;
     }
 
-    notice.textContent = message;
+    notice.textContent = T(currentNoticeKey);
     notice.hidden = false;
+  }
+
+  // Called after a language change so the notice uses the new language.
+  function refreshNotice() {
+    if (currentNoticeKey) showNotice(currentNoticeKey);
   }
 
   class StoreHub {
@@ -352,7 +364,7 @@
 
       try {
         if (!config || !config.projectId) {
-          throw new Error('Firebase কনফিগ পাওয়া যায়নি।');
+          throw new Error('Firebase কনফিগ পাওয়া যায়নি। / Firebase config not found.');
         }
 
         const version = settings.sdkVersion || '10.14.1';
@@ -376,6 +388,10 @@
           () => showNotice(NOTICE_SYNC_ERROR)
         );
 
+        if (window.I18N && typeof window.I18N.onChange === 'function') {
+          window.I18N.onChange(refreshNotice);
+        }
+
         // The SDK loads now; the first real read or write shows whether the
         // database exists and whether the rules allow it.
         this.adapter = adapter;
@@ -383,7 +399,7 @@
         this._emitStatus();
         return adapter;
       } catch (error) {
-        console.error('অনলাইন ডাটাবেসে সংযোগ করা যায়নি।', error);
+        console.error('অনলাইন ডাটাবেসে সংযোগ করা যায়নি। / Could not reach the online database.', error);
         this._fallbackToLocal();
         this._emitStatus(error);
         return this.adapter;
@@ -417,8 +433,12 @@
       return TOURNAMENTS.map((tournament) => ({ ...tournament }));
     }
 
-    showNotice(message) {
-      showNotice(message);
+    showNotice(key) {
+      showNotice(key);
+    }
+
+    refreshNotice() {
+      refreshNotice();
     }
 
     async list() {
@@ -428,7 +448,7 @@
         return await withTimeout(
           adapter.list(),
           READ_TIMEOUT_MS,
-          'অনলাইনের তালিকা আনার সময় শেষ হয়েছে।'
+          'অনলাইনের তালিকা আনার সময় শেষ হয়েছে। / The online list took too long.'
         );
       } catch (error) {
         if (this.mode !== 'firestore') throw error;
@@ -446,7 +466,7 @@
       return withTimeout(
         adapter.create(input),
         WRITE_TIMEOUT_MS,
-        'জমা দেওয়ার সময় শেষ হয়েছে।'
+        'জমা দেওয়ার সময় শেষ হয়েছে। / The submission took too long.'
       );
     }
 
@@ -455,13 +475,17 @@
       return withTimeout(
         adapter.updateStatus(id, status),
         WRITE_TIMEOUT_MS,
-        'স্ট্যাটাস বদলানোর সময় শেষ হয়েছে।'
+        'স্ট্যাটাস বদলানোর সময় শেষ হয়েছে। / The status change took too long.'
       );
     }
 
     async remove(id) {
       const adapter = await this._get();
-      return withTimeout(adapter.remove(id), WRITE_TIMEOUT_MS, 'মুছে ফেলার সময় শেষ হয়েছে।');
+      return withTimeout(
+        adapter.remove(id),
+        WRITE_TIMEOUT_MS,
+        'মুছে ফেলার সময় শেষ হয়েছে। / The delete took too long.'
+      );
     }
 
     subscribe(callback) {
