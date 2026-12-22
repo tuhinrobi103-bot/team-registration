@@ -37,9 +37,11 @@
     return /^01[3-9]\d{8}$/.test(normalizePhone(value));
   }
 
-  // Show a stored phone number with Bengali digits.
+  // Show a stored phone number with the digits of the current language.
   function formatPhone(value) {
-    return toBn(normalizePhone(value));
+    const digits = normalizePhone(value);
+    if (window.I18N && typeof window.I18N.num === 'function') return window.I18N.num(digits);
+    return toBn(digits);
   }
 
   // Trim and collapse repeated spaces in names.
@@ -64,18 +66,22 @@
     );
   }
 
-  const STATUS_LABELS = Object.freeze({
-    pending: 'অপেক্ষমাণ',
-    approved: 'অনুমোদিত',
-    rejected: 'প্রত্যাখ্যাত',
+  const STATUS_KEYS = Object.freeze({
+    pending: 'status.pending',
+    approved: 'status.approved',
+    rejected: 'status.rejected',
   });
 
+  // The label comes from js/i18n.js, so it follows the chosen language.
   function statusLabel(status) {
-    return STATUS_LABELS[status] || 'অজানা';
+    if (window.I18N && typeof window.I18N.statusLabel === 'function') {
+      return window.I18N.statusLabel(status);
+    }
+    return 'Unknown';
   }
 
   function statusBadge(status) {
-    const key = Object.prototype.hasOwnProperty.call(STATUS_LABELS, status) ? status : 'unknown';
+    const key = Object.prototype.hasOwnProperty.call(STATUS_KEYS, status) ? status : 'unknown';
     return (
       '<span class="badge badge-' +
       key +
@@ -95,6 +101,6 @@
     escapeHtml: escapeHtml,
     statusLabel: statusLabel,
     statusBadge: statusBadge,
-    STATUS_LABELS: STATUS_LABELS,
+    STATUS_KEYS: STATUS_KEYS,
   });
 })();
