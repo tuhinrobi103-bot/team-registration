@@ -1,0 +1,257 @@
+/* Step form, fixed tournament and review styles. Loaded after styles.css. */
+
+.step-status {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.step-indicator {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.step-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid #e0e9e2;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.step-item.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.step-item.is-done {
+  border-color: #bfd8c8;
+  color: var(--primary-dark);
+}
+
+.step-dot {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef3ef;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step-item.is-active .step-dot {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.step-item.is-done .step-dot {
+  background: #ffffff;
+  color: var(--primary-dark);
+}
+
+.step-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.step-panel[hidden] {
+  display: none;
+}
+
+.field-label {
+  color: #263d32;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.fixed-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1.5px solid #d5e0d8;
+  border-radius: var(--radius-field);
+  background: #eef4f0;
+  color: var(--ink);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.fixed-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.player-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.step-actions {
+  flex-wrap: wrap;
+}
+
+.step-actions .btn-ghost {
+  flex: none;
+}
+
+.step-actions #resetBtn {
+  margin-left: auto;
+}
+
+.review-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #e6ede7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.review-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.review-value {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.review-heading h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.review-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-players li {
+  display: flex;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid #e6ede7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.review-player-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.review-player-name {
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.review-player-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.player-detail-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .player-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .step-indicator {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .step-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+
+  .step-actions #resetBtn {
+    margin-left: 0;
+    width: 100%;
+  }
+}
